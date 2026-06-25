@@ -1,177 +1,210 @@
-import {Await, useLoaderData, Link} from 'react-router';
+import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/_index';
-import {Suspense} from 'react';
 import {Image} from '@shopify/hydrogen';
-import type {
-  FeaturedCollectionFragment,
-  RecommendedProductsQuery,
-} from 'storefrontapi.generated';
-import {ProductItem} from '~/components/ProductItem';
-import {MockShopNotice} from '~/components/MockShopNotice';
+import {HOMEPAGE_QUERY} from '~/graphql/campmania';
+import {getLang, useT} from '~/lib/i18n';
+import styles from './index.module.css';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: 'Hydrogen | Home'}];
-};
+export const meta: Route.MetaFunction = () => [{title: 'Campmania — Gear Rental Georgia'}];
 
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return {...deferredData, ...criticalData};
+export async function loader({request, context}: Route.LoaderArgs) {
+  const lang = getLang(request);
+  const {storefront} = context;
+  const data = await storefront.query(HOMEPAGE_QUERY, {
+    cache: storefront.CacheShort(),
+  });
+  return {lang, packages: data.packages?.products.nodes ?? [], gear: data.gear?.products.nodes ?? []};
 }
 
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
-async function loadCriticalData({context}: Route.LoaderArgs) {
-  const [{collections}] = await Promise.all([
-    context.storefront.query(FEATURED_COLLECTION_QUERY),
-    // Add other queries here, so that they are loaded in parallel
-  ]);
-
-  return {
-    isShopLinked: Boolean(context.env.PUBLIC_STORE_DOMAIN),
-    featuredCollection: collections.nodes[0],
-  };
+function difficultyLabel(tags: string[], T: ReturnType<typeof useT>) {
+  if (tags.includes('difficulty-easy')) return T.packages.easy;
+  if (tags.includes('difficulty-hard')) return T.packages.hard;
+  return T.packages.moderate;
 }
 
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-function loadDeferredData({context}: Route.LoaderArgs) {
-  const recommendedProducts = context.storefront
-    .query(RECOMMENDED_PRODUCTS_QUERY)
-    .catch((error: Error) => {
-      // Log query errors, but don't throw them so the page can still render
-      console.error(error);
-      return null;
-    });
-
-  return {
-    recommendedProducts,
-  };
+function durationLabel(tags: string[], T: ReturnType<typeof useT>) {
+  const d = tags.find((t) => t.startsWith('duration-'));
+  if (!d) return '';
+  const n = d.replace('duration-', '').replace('-day', '');
+  return `${n} ${T.packages.days}`;
 }
 
 export default function Homepage() {
-  const data = useLoaderData<typeof loader>();
+  const {lang, packages, gear} = useLoaderData<typeof loader>();
+  const T = useT(lang);
+
   return (
-    <div className="home">
-      {data.isShopLinked ? null : <MockShopNotice />}
-      <FeaturedCollection collection={data.featuredCollection} />
-      <RecommendedProducts products={data.recommendedProducts} />
+    <div className={styles.page}>
+      {/* Hero */}
+      <section className={styles.hero}>
+        <div className={styles.heroOverlay} />
+        <div className={styles.heroContent}>
+          <p className={styles.eyebrow}>Tbilisi → Mountains</p>
+          <h1 className={styles.heroHeadline}>
+            {T.home.heroHeadline.split('\n').map((line, i) => (
+              <span key={i}>{line}{i === 0 && <br />}</span>
+            ))}
+          </h1>
+          <p className={styles.heroSub}>{T.home.heroSub}</p>
+          <div className={styles.heroCtas}>
+            <Link to="/packages" prefetch="intent" className={styles.ctaPrimary}>
+              {T.home.heroCta}
+            </Link>
+            <Link to="/collections/individual-gear" prefetch="intent" className={styles.ctaSecondary}>
+              {T.home.heroCtaSecondary}
+            </Link>
+          </div>
+        </div>
+        <div className={styles.heroScroll}>
+          <div className={styles.scrollDot} />
+        </div>
+      </section>
+
+      {/* Trust strip */}
+      <section className={styles.trust}>
+        <div className={styles.trustInner}>
+          <div className={styles.trustItem}>
+            <span className={styles.trustIcon}>◈</span>
+            <div>
+              <strong>{T.home.trust1Title}</strong>
+              <p>{T.home.trust1Text}</p>
+            </div>
+          </div>
+          <div className={styles.trustDivider} />
+          <div className={styles.trustItem}>
+            <span className={styles.trustIcon}>⊙</span>
+            <div>
+              <strong>{T.home.trust2Title}</strong>
+              <p>{T.home.trust2Text}</p>
+            </div>
+          </div>
+          <div className={styles.trustDivider} />
+          <div className={styles.trustItem}>
+            <span className={styles.trustIcon}>◎</span>
+            <div>
+              <strong>{T.home.trust3Title}</strong>
+              <p>{T.home.trust3Text}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trail Packages */}
+      <section className={styles.section}>
+        <div className={styles.sectionInner}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <h2 className={styles.sectionTitle}>{T.home.packagesTitle}</h2>
+              <p className={styles.sectionSub}>{T.home.packagesSub}</p>
+            </div>
+            <Link to="/packages" className={styles.viewAll} prefetch="intent">
+              {T.common.viewAll}
+            </Link>
+          </div>
+
+          <div className={styles.packagesGrid}>
+            {packages.map((pkg: any) => (
+              <Link
+                key={pkg.id}
+                to={`/packages/${pkg.handle}`}
+                prefetch="intent"
+                className={styles.packageCard}
+              >
+                <div className={styles.packageImage}>
+                  {pkg.featuredImage ? (
+                    <Image
+                      data={pkg.featuredImage}
+                      sizes="(min-width: 768px) 33vw, 90vw"
+                      className={styles.packageImg}
+                    />
+                  ) : (
+                    <div className={styles.packageImgPlaceholder} />
+                  )}
+                  <div className={styles.packageOverlay} />
+                  <div className={styles.packageBadges}>
+                    <span className={styles.diffBadge}>{difficultyLabel(pkg.tags, T)}</span>
+                    {durationLabel(pkg.tags, T) && (
+                      <span className={styles.durBadge}>{durationLabel(pkg.tags, T)}</span>
+                    )}
+                  </div>
+                </div>
+                <div className={styles.packageBody}>
+                  <h3 className={styles.packageTitle}>{pkg.title}</h3>
+                  {pkg.kitSummary?.value && (
+                    <p className={styles.packageSub}>{pkg.kitSummary.value}</p>
+                  )}
+                  <div className={styles.packageFooter}>
+                    <span className={styles.packagePrice}>
+                      {T.common.from} {parseFloat(pkg.priceRange.minVariantPrice.amount).toFixed(0)} {T.common.gel}
+                    </span>
+                    <span className={styles.packageArrow}>→</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Individual Gear Preview */}
+      <section className={styles.gearSection}>
+        <div className={styles.sectionInner}>
+          <div className={styles.sectionHeader}>
+            <div>
+              <h2 className={styles.sectionTitle}>{T.home.gearTitle}</h2>
+              <p className={styles.sectionSub}>{T.home.gearSub}</p>
+            </div>
+            <Link to="/collections/individual-gear" className={styles.viewAll} prefetch="intent">
+              {T.common.viewAll}
+            </Link>
+          </div>
+
+          <div className={styles.gearGrid}>
+            {gear.slice(0, 6).map((item: any) => (
+              <Link
+                key={item.id}
+                to={`/products/${item.handle}`}
+                prefetch="intent"
+                className={styles.gearCard}
+              >
+                <div className={styles.gearImage}>
+                  {item.featuredImage ? (
+                    <Image
+                      data={item.featuredImage}
+                      sizes="(min-width: 768px) 16vw, 50vw"
+                      className={styles.gearImg}
+                    />
+                  ) : (
+                    <div className={styles.gearImgPlaceholder} />
+                  )}
+                  {item.availableToPurchase?.value === 'true' && (
+                    <span className={styles.buyBadge}>
+                      {lang === 'ka' ? 'შეძენა' : 'Buy'}
+                    </span>
+                  )}
+                </div>
+                <div className={styles.gearBody}>
+                  <span className={styles.gearType}>{item.itemType?.value ?? ''}</span>
+                  <h4 className={styles.gearTitle}>{item.title}</h4>
+                  <span className={styles.gearPrice}>
+                    {parseFloat(item.priceRange.minVariantPrice.amount).toFixed(0)} {T.common.gel}{T.product.perDay}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA banner */}
+      <section className={styles.ctaBanner}>
+        <div className={styles.ctaBannerInner}>
+          <h2 className={styles.ctaBannerTitle}>{T.home.trustHeadline}</h2>
+          <Link to="/packages" prefetch="intent" className={styles.ctaBannerBtn}>
+            {T.home.heroCta}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
-
-function FeaturedCollection({
-  collection,
-}: {
-  collection: FeaturedCollectionFragment;
-}) {
-  if (!collection) return null;
-  const image = collection?.image;
-  return (
-    <Link
-      className="featured-collection"
-      to={`/collections/${collection.handle}`}
-    >
-      {image && (
-        <div className="featured-collection-image">
-          <Image
-            data={image}
-            sizes="100vw"
-            alt={image.altText || collection.title}
-          />
-        </div>
-      )}
-      <h1>{collection.title}</h1>
-    </Link>
-  );
-}
-
-function RecommendedProducts({
-  products,
-}: {
-  products: Promise<RecommendedProductsQuery | null>;
-}) {
-  return (
-    <section
-      className="recommended-products"
-      aria-labelledby="recommended-products"
-    >
-      <h2 id="recommended-products">Recommended Products</h2>
-      <Suspense fallback={<div>Loading...</div>}>
-        <Await resolve={products}>
-          {(response) => (
-            <div className="recommended-products-grid">
-              {response
-                ? response.products.nodes.map((product) => (
-                    <ProductItem key={product.id} product={product} />
-                  ))
-                : null}
-            </div>
-          )}
-        </Await>
-      </Suspense>
-      <br />
-    </section>
-  );
-}
-
-const FEATURED_COLLECTION_QUERY = `#graphql
-  fragment FeaturedCollection on Collection {
-    id
-    title
-    image {
-      id
-      url
-      altText
-      width
-      height
-    }
-    handle
-  }
-  query FeaturedCollection($country: CountryCode, $language: LanguageCode)
-    @inContext(country: $country, language: $language) {
-    collections(first: 1, sortKey: UPDATED_AT, reverse: true) {
-      nodes {
-        ...FeaturedCollection
-      }
-    }
-  }
-` as const;
-
-const RECOMMENDED_PRODUCTS_QUERY = `#graphql
-  fragment RecommendedProduct on Product {
-    id
-    title
-    handle
-    priceRange {
-      minVariantPrice {
-        amount
-        currencyCode
-      }
-    }
-    featuredImage {
-      id
-      url
-      altText
-      width
-      height
-    }
-  }
-  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)
-    @inContext(country: $country, language: $language) {
-    products(first: 4, sortKey: UPDATED_AT, reverse: true) {
-      nodes {
-        ...RecommendedProduct
-      }
-    }
-  }
-` as const;

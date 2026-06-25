@@ -1,0 +1,86 @@
+.page { min-height: 100dvh; }
+
+.hero {
+  padding: calc(var(--nav-h) + var(--sp-20)) var(--pad-x) var(--sp-20);
+  background: linear-gradient(160deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+}
+
+.heroInner {
+  max-width: var(--max-w-text);
+  margin-inline: auto;
+}
+
+.heroTitle {
+  font-size: clamp(var(--font-size-3xl), 5vw, var(--font-size-4xl));
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: #fff;
+  margin-bottom: var(--sp-5);
+  line-height: var(--line-height-snug);
+}
+
+.heroSub {
+  font-size: var(--font-size-lg);
+  color: rgba(255, 255, 255, 0.75);
+  line-height: var(--line-height-relaxed);
+}
+
+.pillars {
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inner {
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding: var(--sp-16) var(--pad-x);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--sp-8);
+}
+
+.pillar { display: flex; flex-direction: column; gap: var(--sp-3); }
+
+.pillarIcon {
+  font-size: 1.5rem;
+  color: var(--color-primary);
+}
+
+.pillarTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.pillarText {
+  font-size: var(--font-size-sm);
+  color: var(--color-ink-muted);
+  line-height: var(--line-height-relaxed);
+}
+
+.story { padding: var(--sp-20) var(--pad-x); }
+
+.storyInner {
+  max-width: var(--max-w-text);
+  margin-inline: auto;
+}
+
+.storyTitle {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-ink);
+  margin-bottom: var(--sp-8);
+}
+
+.storyText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.storyText p {
+  font-size: var(--font-size-md);
+  color: var(--color-ink-muted);
+  line-height: var(--line-height-relaxed);
+}

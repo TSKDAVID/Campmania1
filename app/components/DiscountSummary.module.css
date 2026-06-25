@@ -1,0 +1,71 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: var(--color-bg-elevated);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  color: var(--color-ink-muted);
+}
+
+.value {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+.discountRow {}
+
+.discountLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.discountValue {
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: var(--sp-1) 0;
+}
+
+.totalRow {}
+
+.totalLabel {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+}
+
+.totalValue {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.discountNote {
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  background: rgba(74, 92, 58, 0.07);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  margin: 0;
+}

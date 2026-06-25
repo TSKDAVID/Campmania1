@@ -1,0 +1,240 @@
+.root { display: flex; flex-direction: column; gap: var(--sp-4); }
+
+.label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-widest);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  margin-bottom: var(--sp-1);
+}
+
+.dateInputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.dateLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-ink-faint);
+  font-weight: var(--font-weight-medium);
+}
+
+.dateInput {
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  background: var(--color-bg-elevated);
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+  appearance: none;
+  width: 100%;
+}
+
+.dateInput:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.dateInput::-webkit-calendar-picker-indicator {
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+/* Calendar grid */
+.calendar {
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--color-bg-elevated);
+}
+
+.calNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--color-bg-sunken);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calNavBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  transition: background var(--t-fast), color var(--t-fast);
+  font-size: 14px;
+}
+
+.calNavBtn:hover {
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+}
+
+.calMonth {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+}
+
+.calGrid {
+  padding: var(--sp-3) var(--sp-3) var(--sp-4);
+}
+
+.calWeekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: var(--sp-2);
+}
+
+.calWeekday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-widest);
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+  padding: var(--sp-2) 0;
+}
+
+.calDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calDay {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+  border: none;
+  background: none;
+  color: var(--color-ink);
+  position: relative;
+}
+
+.calDay:hover:not(.unavailable):not(.past) {
+  background: var(--color-bg-sunken);
+}
+
+.calDay.start,
+.calDay.end {
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--r-sm);
+}
+
+.calDay.inRange {
+  background: rgba(74, 92, 58, 0.12);
+  border-radius: 0;
+}
+
+.calDay.inRange.start { border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.calDay.inRange.end { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+.calDay.unavailable {
+  color: var(--color-ink-faint);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: none;
+}
+
+.calDay.past {
+  color: var(--color-ink-faint);
+  cursor: not-allowed;
+}
+
+.calDay.today::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: var(--r-full);
+  background: var(--color-accent);
+}
+
+.calDay.start.today::after,
+.calDay.end.today::after {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.calDay.empty {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Duration + total summary */
+.summary {
+  padding: var(--sp-4);
+  background: var(--color-bg-sunken);
+  border-radius: var(--r-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.summaryLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.durationLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-ink-faint);
+}
+
+.durationValue {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
+}
+
+.totalLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-ink-faint);
+  text-align: right;
+}
+
+.totalValue {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.unavailableNote {
+  font-size: var(--font-size-xs);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: rgba(196, 98, 42, 0.07);
+  border-radius: var(--r-md);
+}
